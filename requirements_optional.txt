@@ -1,0 +1,4 @@
+-r requirements.txt
+# Additional authenticated/online requirements for the remaining rubric checks:
+wandb>=0.18,<1
+tabpfn>=2,<3

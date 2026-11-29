@@ -1,0 +1,9 @@
+{'feature_set': 'behavior_only', 'learning_rate': 0.05, 'max_leaf_nodes': 15, 'n_estimators': 130, 'validation_mae': 567.279, 'training_rows': 20000, 'validation_rows': 12000, 'elapsed_seconds': 0.22, 'validation_end': '2014-03'}
+{'feature_set': 'behavior_only', 'learning_rate': 0.05, 'max_leaf_nodes': 31, 'n_estimators': 130, 'validation_mae': 568.766, 'training_rows': 20000, 'validation_rows': 12000, 'elapsed_seconds': 0.25, 'validation_end': '2014-03'}
+{'feature_set': 'behavior_only', 'learning_rate': 0.1, 'max_leaf_nodes': 15, 'n_estimators': 130, 'validation_mae': 565.889, 'training_rows': 20000, 'validation_rows': 12000, 'elapsed_seconds': 0.16, 'validation_end': '2014-03'}
+{'feature_set': 'behavior_only', 'learning_rate': 0.1, 'max_leaf_nodes': 31, 'n_estimators': 130, 'validation_mae': 566.899, 'training_rows': 20000, 'validation_rows': 12000, 'elapsed_seconds': 0.16, 'validation_end': '2014-03'}
+{'feature_set': 'behavior_plus_macro', 'learning_rate': 0.05, 'max_leaf_nodes': 15, 'n_estimators': 130, 'validation_mae': 563.449, 'training_rows': 20000, 'validation_rows': 12000, 'elapsed_seconds': 0.26, 'validation_end': '2014-03'}
+{'feature_set': 'behavior_plus_macro', 'learning_rate': 0.05, 'max_leaf_nodes': 31, 'n_estimators': 130, 'validation_mae': 568.937, 'training_rows': 20000, 'validation_rows': 12000, 'elapsed_seconds': 0.29, 'validation_end': '2014-03'}
+{'feature_set': 'behavior_plus_macro', 'learning_rate': 0.1, 'max_leaf_nodes': 15, 'n_estimators': 130, 'validation_mae': 564.286, 'training_rows': 20000, 'validation_rows': 12000, 'elapsed_seconds': 0.17, 'validation_end': '2014-03'}
+{'feature_set': 'behavior_plus_macro', 'learning_rate': 0.1, 'max_leaf_nodes': 31, 'n_estimators': 130, 'validation_mae': 563.876, 'training_rows': 20000, 'validation_rows': 12000, 'elapsed_seconds': 0.2, 'validation_end': '2014-03'}
+Saved /mnt/data/CardIQ_Final/results/tuning_experiments.csv

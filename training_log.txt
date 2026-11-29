@@ -1,0 +1,7 @@
+Ridge Regression {'model': 'Ridge Regression', 'status': 'evaluated', 'val_mae': 582.6575562262879, 'test_mae': 570.9872517241835, 'test_rmse': np.float64(787.0929381792823), 'test_r2': 0.8244397888368016, 'seconds': 0.1, 'training_rows': 25000, 'validation_rows': 58848, 'test_rows': 89021}
+Random Forest {'model': 'Random Forest', 'status': 'evaluated', 'val_mae': 602.7085699710435, 'test_mae': 588.0521347899313, 'test_rmse': np.float64(804.6844982290678), 'test_r2': 0.8165045361260329, 'seconds': 5.3, 'training_rows': 25000, 'validation_rows': 58848, 'test_rows': 89021}
+Hist Gradient Boosting {'model': 'Hist Gradient Boosting', 'status': 'evaluated', 'val_mae': 571.7918344939353, 'test_mae': 550.264404119632, 'test_rmse': np.float64(774.5136234555828), 'test_r2': 0.8300065510526412, 'seconds': 0.4, 'training_rows': 25000, 'validation_rows': 58848, 'test_rows': 89021}
+Deep MLP (3 hidden layers) {'model': 'Deep MLP (3 hidden layers)', 'status': 'evaluated', 'val_mae': 644.5449129129371, 'test_mae': 711.5968713669109, 'test_rmse': np.float64(906.5770078572285), 'test_r2': 0.7670925053701663, 'seconds': 1.7, 'training_rows': 25000, 'validation_rows': 58848, 'test_rows': 89021}
+XGBoost {'model': 'XGBoost', 'status': 'evaluated', 'val_mae': 569.1443393446324, 'test_mae': 547.177586348939, 'test_rmse': np.float64(772.7901266594353), 'test_r2': 0.8307622696698785, 'seconds': 0.3, 'training_rows': 25000, 'validation_rows': 58848, 'test_rows': 89021}
+Best by validation MAE: XGBoost
+Churn classification saved

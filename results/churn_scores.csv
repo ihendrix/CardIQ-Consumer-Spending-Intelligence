@@ -1,0 +1,2 @@
+model,roc_auc,accuracy,n_test
+Random Forest Churn (separate dataset),0.9767873970226912,0.9454976303317536,2532

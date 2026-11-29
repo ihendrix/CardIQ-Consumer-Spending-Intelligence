@@ -1,0 +1,9 @@
+feature_set,learning_rate,max_leaf_nodes,n_estimators,validation_mae,training_rows,validation_rows,elapsed_seconds,validation_end
+behavior_plus_macro,0.05,15,130,563.449,20000,12000,0.26,2014-03
+behavior_plus_macro,0.1,31,130,563.876,20000,12000,0.2,2014-03
+behavior_plus_macro,0.1,15,130,564.286,20000,12000,0.17,2014-03
+behavior_only,0.1,15,130,565.889,20000,12000,0.16,2014-03
+behavior_only,0.1,31,130,566.899,20000,12000,0.16,2014-03
+behavior_only,0.05,15,130,567.279,20000,12000,0.22,2014-03
+behavior_only,0.05,31,130,568.766,20000,12000,0.25,2014-03
+behavior_plus_macro,0.05,31,130,568.937,20000,12000,0.29,2014-03

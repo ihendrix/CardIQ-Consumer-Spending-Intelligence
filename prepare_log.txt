@@ -1,0 +1,5 @@
+Credit cards 2057
+transactions scanned 5,000,000
+transactions scanned 10,000,000
+transactions scanned 15,000,000
+transactions scanned 20,000,000

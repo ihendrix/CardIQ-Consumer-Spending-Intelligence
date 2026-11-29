@@ -1,0 +1,29 @@
+{
+  "selected_by_validation_mae": "XGBoost",
+  "selected_test_mae": 547.177586348939,
+  "features": [
+    "spend",
+    "transactions",
+    "avg_ticket",
+    "spend_lag_1",
+    "spend_lag_2",
+    "spend_lag_3",
+    "tx_lag_1",
+    "tx_lag_2",
+    "tx_lag_3",
+    "spend_3m_avg",
+    "month_num",
+    "macro_unemployment_rate",
+    "macro_cpi",
+    "macro_fed_funds",
+    "macro_credit_delinquency",
+    "macro_consumer_credit",
+    "macro_personal_saving_rate"
+  ],
+  "split": {
+    "train_end": "2009-11",
+    "val_end": "2014-03",
+    "test_end": "2020-01"
+  },
+  "data_note": "Historical synthetic IBM cohort; time-aware heldout evaluation"
+}

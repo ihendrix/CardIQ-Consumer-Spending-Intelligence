@@ -1,0 +1,10 @@
+# Models were trained under Python 3.13, sklearn 1.8.0, XGBoost 3.1.3.
+# Retrain artifacts if deploying with substantially different versions.
+streamlit>=1.35,<2
+pandas==2.2.3
+numpy==2.3.5
+scikit-learn==1.8.0
+matplotlib>=3.7,<4
+xgboost==3.1.3
+joblib==1.5.3
+shap==0.50.0
