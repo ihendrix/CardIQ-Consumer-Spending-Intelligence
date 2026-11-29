@@ -1,0 +1,20 @@
+{
+  "transaction_source": "IBM synthetic credit card transactions (user-uploaded Kaggle)",
+  "card_month_training_rows": 192667,
+  "card_month_first": "1991-04",
+  "card_month_last": "2020-01",
+  "credit_cards": 1620,
+  "customers": 1054,
+  "bankchurners_rows": 10127,
+  "macro_nonnull_rates": {
+    "macro_unemployment_rate": 1.0,
+    "macro_cpi": 1.0,
+    "macro_fed_funds": 1.0,
+    "macro_credit_delinquency": 0.3333,
+    "macro_consumer_credit": 0.9908,
+    "macro_personal_saving_rate": 1.0
+  },
+  "union_rows": 202794,
+  "critical_note": "One CSV is a source-labeled union: BankChurners customers do not match IBM customers. Train spending model only on IBM source.",
+  "macro_lag": "two months"
+}
