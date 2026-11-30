@@ -10,7 +10,7 @@ import streamlit as st
 ROOT=Path(__file__).resolve().parent
 st.set_page_config(page_title='CardIQ | Portfolio Intelligence',page_icon='💳',layout='wide')
 st.markdown('''<style>.block-container{padding-top:1.6rem;max-width:1320px}h1,h2{letter-spacing:-.03em}.stApp{background-color:var(--background-color)}</style>''',unsafe_allow_html=True)
-st.title('CardIQ | Consumer Spending & Portfolio Intelligence')
+st.title('Consumer Spending & Portfolio Intelligence')
 st.caption('DATA SCIENCE FINAL • REAL KAGGLE DATA • FINANCIAL SERVICES CASE STUDY')
 DATA=ROOT/'data/processed/cardiq_training.csv.gz';MODEL=ROOT/'models/metadata.joblib';SCORES=ROOT/'results/model_scores.csv'
 @st.cache_data(show_spinner=False)
@@ -113,7 +113,7 @@ elif page.startswith('02'):
    st.json(a)
    st.dataframe(pd.DataFrame({'feature':df.columns,'missing_rate':df.isna().mean().values}).sort_values('missing_rate',ascending=False),hide_index=True)
  st.subheader('Real processed records');st.dataframe(df.head(35),use_container_width=True,hide_index=True)
- st.download_button('Download IBM forecasting CSV (processed)',data=DATA.read_bytes(),file_name='cardiq_training.csv.gz',mime='application/gzip')
+ st.download_button('Download IBM forecasting CSV (pre-processed)',data=DATA.read_bytes(),file_name='cardiq_training.csv.gz',mime='application/gzip')
 elif page.startswith('03'):
  st.header('Interactive model-driven spending forecast')
  if not metadata:st.warning('Run model training to enable predictions.');st.stop()
@@ -216,4 +216,6 @@ elif page.startswith('07'):
 elif page.startswith('08'):
  st.header('Consultant-style executive recommendations')
  st.markdown('''**1. Build a monitoring workflow.** Track unexpected spending changes by card cohorts, and compare alerts against transparent historical baselines.\n\n**2. Prefer evidence-based model selection.** Select models by chronological validation performance, report an untouched future holdout, and benchmark against last month’s spending.\n\n**3. Interpret, do not overclaim.** Use SHAP to explain a forecast and identify follow-up questions; do not infer that changing a correlated factor will cause a spending increase.\n\n**4. Investigate retention separately.** The BankChurners sample offers a distinct case study. No cross-dataset individual matching or real-world churn reduction has been demonstrated.\n\n**5. Production roadmap.** Add rolling-origin backtests, drift monitoring, calibrated forecast intervals, economic release calendars, protected-class fairness analysis, and independent validation on real bank data.''')
-if summary: st.success(f'Empirical result: {summary["selected_by_validation_mae"]} was selected on validation MAE; its future-month test MAE is ${summary["selected_test_mae"]:,.2f}.') st.markdown('**Interview talking point:** "I built a credit-card portfolio forecasting system from transaction-level synthetic data, engineered time-aware card-month features, benchmarked five regression models, explained the best model with SHAP, and added independently evaluated churn and macroeconomic analyses."')
+ if summary:st.success(f'Empirical result: {summary["selected_by_validation_mae"]} was selected on validation MAE; its future-month test MAE is ${summary["selected_test_mae"]:,.2f}.')
+ st.warning('Open rubric gap: TabPFN foundation-model evaluation and authenticated W&B project history require package download / account access. Do not claim those are complete.')
+ st.markdown('**Interview talking point:** "I built a credit-card portfolio forecasting system from transaction-level synthetic data, engineered time-aware card-month features, benchmarked five regression models, explained the best model with SHAP, and added independently evaluated churn and macroeconomic analyses."')
