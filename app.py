@@ -35,7 +35,14 @@ st.sidebar.warning('BankChurners customers are NOT mapped to IBM customers. IBM 
 if not DATA.exists():
  st.error('Processed real data not found. Run `python prepare_data.py` using the three Kaggle ZIPs.');st.stop()
 df=csv(str(DATA));df.month=df.month.astype(str)
-monthly=df.groupby('month',as_index=False).agg(total_spend=('spend','sum'),n_card_months=('spend','size'),mean_spend=('spend','mean'))
+monthly=df.groupby('month',as_index=False).agg(
+ total_spend=('spend','sum'),
+ panel_cards=('spend','size'),
+ spending_cards=('spend',lambda x: int((x > 0).sum())),
+ mean_spend=('spend','mean')
+)
+monthly['avg_per_spending_card']=monthly['total_spend']/monthly['spending_cards'].replace(0,np.nan)
+monthly['month_date']=pd.to_datetime(monthly['month']+'-01')
 score=csv(str(SCORES)) if SCORES.exists() else pd.DataFrame()
 evaluated=score[score.status.eq('evaluated')].copy() if len(score) else pd.DataFrame()
 metadata=joblib.load(MODEL) if MODEL.exists() else None
@@ -45,13 +52,40 @@ summary=json.loads(summary_path.read_text()) if summary_path.exists() else {}
 if page.startswith('01'):
  st.header('Executive briefing: the business decision')
  st.markdown('**Case:** A credit-card issuer wants early signals of changes in spending behavior. CardIQ forecasts each card’s next-month purchases, identifies influential predictors, and compares portfolio behavior across historical economic conditions.')
- a,b,c,d=st.columns(4)
- a.metric('Card-month training records',f'{len(df):,}')
+ # Two rows of KPIs keep labels readable on laptop and projector screens.
+ a,b=st.columns(2)
+ a.metric('Prepared card-month observations',f'{len(df):,}',help='All records in the prepared panel; not the number of records used for fitting each model.')
  b.metric('Unique IBM customers',f'{df.customer_id.nunique():,}')
- c.metric('Credit cards',f'{df[["customer_id","card_id"]].drop_duplicates().shape[0]:,}')
- d.metric('Best holdout MAE',f'${summary["selected_test_mae"]:,.0f}' if summary else 'Not evaluated')
- st.subheader('Observed monthly spending in synthetic IBM credit-card cohort')
- st.line_chart(monthly.set_index('month')['total_spend'])
+ c,d=st.columns(2)
+ c.metric('Credit cards',f"{df[['customer_id','card_id']].drop_duplicates().shape[0]:,}")
+ d.metric('Best holdout MAE',f'${summary["selected_test_mae"]:,.0f}' if summary else 'Not evaluated',help='Mean absolute error on held-out future months; lower is better.')
+ st.subheader('Portfolio spending and cohort size')
+ st.caption('These are historical SYNTHETIC IBM transactions. Total spending rises when more cards enter the dataset; the total is not an organic-growth or revenue estimate.')
+ view=st.radio('Spending perspective',[
+  'Average spending per card in the panel',
+  'Average spending per card with purchases',
+  'Total observed card spending'
+ ],horizontal=False,key='portfolio_view')
+ view_columns={
+  'Average spending per card in the panel':('mean_spend','USD per panel card-month'),
+  'Average spending per card with purchases':('avg_per_spending_card','USD per purchasing card'),
+  'Total observed card spending':('total_spend','Total USD')
+ }
+ series,ylabel=view_columns[view]
+ fig,ax=plt.subplots(figsize=(11,3.8))
+ ax.plot(monthly.month_date,monthly[series],color='#2563eb',linewidth=2)
+ ax.set(ylabel=ylabel,xlabel='Historical month')
+ ax.grid(axis='y',alpha=.2)
+ fig.tight_layout();st.pyplot(fig,use_container_width=True);plt.close(fig)
+ st.subheader('How the observed card population changes')
+ counts=monthly.set_index('month_date')[['panel_cards','spending_cards']].rename(columns={
+  'panel_cards':'Cards in prepared panel',
+  'spending_cards':'Cards with purchases'
+ })
+ st.line_chart(counts,x_label='Historical month',y_label='Number of cards')
+ st.caption('The panel includes filled zero-purchase months between observed activity for a card. “Cards with purchases” counts positive-spending months only. Neither count represents all eligible cards in a bank portfolio.')
+ with st.expander('How to interpret this chart in an interview'):
+  st.markdown('''Total spending equals the sum of purchases for all observed card-months. If the number of cards changes, the total changes even when spending behavior per card remains stable. Comparing spending per panel card-month and per purchasing card reveals that composition effect. Neither series establishes causal consumer spending growth, because entry, exit, cohort selection and synthetic generation influence the observed population.''')
  left,right=st.columns(2)
  with left:
   st.markdown('**Who uses this?** Portfolio analysts, risk teams, card-product managers, and consulting teams.')
@@ -147,7 +181,14 @@ elif page.startswith('06'):
    delta=runs.groupby('feature_set').validation_mae.min()
    st.caption(f'Best validation MAE (behavior-only): ${delta["behavior_only"]:,.2f}; (behavior + macro): ${delta["behavior_plus_macro"]:,.2f}. These are separate tuning runs on a shared validation sample, not causal evidence.')
  st.markdown('**Weights & Biases integration** is implemented as an optional CLI flag (`--wandb`), but these local files are not proof that runs were uploaded to a W&B account.')
- st.markdown('[Weights & Biases dashboard](https://wandb.ai/)')
+ wandb_link=ROOT/'results/wandb_project_url.txt'
+ if wandb_link.exists():
+  project_url=wandb_link.read_text().strip()
+  if project_url.startswith('https://wandb.ai/'):
+   st.link_button('View CardIQ W&B experiment runs',project_url)
+ else:
+  st.info('After logging actual runs, add `results/wandb_project_url.txt` with your public W&B project URL so reviewers can open the experiment dashboard. Do not put an API key in this file or GitHub.')
+ st.markdown('[Weights & Biases home](https://wandb.ai/)')
  st.code('python train_models.py --fast --wandb\npython tune_and_ablate.py --fast --wandb',language='bash')
 elif page.startswith('07'):
  st.header('Threefold intelligence: spending + churn + economic conditions')
