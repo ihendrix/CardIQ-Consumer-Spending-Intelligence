@@ -7,11 +7,12 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import streamlit as st
 
+
 ROOT=Path(__file__).resolve().parent
 st.set_page_config(page_title='CardIQ | Portfolio Intelligence',page_icon='💳',layout='wide')
 st.markdown('''<style>.block-container{padding-top:1.6rem;max-width:1320px}h1,h2{letter-spacing:-.03em}.stApp{background-color:var(--background-color)}</style>''',unsafe_allow_html=True)
 st.title('Consumer Spending & Portfolio Intelligence')
-st.caption('DATA SCIENCE FINAL • REAL KAGGLE DATA • FINANCIAL SERVICES CASE STUDY')
+st.caption('DATA SCIENCE FINAL • KAGGLE DATA (SYNTHETIC IBM TRANSACTIONS) • FINANCIAL SERVICES CASE STUDY')
 DATA=ROOT/'data/processed/cardiq_training.csv.gz';MODEL=ROOT/'models/metadata.joblib';SCORES=ROOT/'results/model_scores.csv'
 @st.cache_data(show_spinner=False)
 def csv(path):return pd.read_csv(path,low_memory=False)
@@ -49,9 +50,19 @@ metadata=joblib.load(MODEL) if MODEL.exists() else None
 summary_path=ROOT/'results/model_summary.json'
 summary=json.loads(summary_path.read_text()) if summary_path.exists() else {}
 
+
 if page.startswith('01'):
  st.header('Executive briefing: the business decision')
  st.markdown('**Case:** A credit-card issuer wants early signals of changes in spending behavior. CardIQ forecasts each card’s next-month purchases, identifies influential predictors, and compares portfolio behavior across historical economic conditions.')
+ with st.expander('Why this problem matters',expanded=True):
+  st.markdown('''Card issuers earn much of their revenue from purchase volume (interchange fees on every swipe) and from balances that customers carry from month to month. A sustained drop in spending can be an early sign that a customer is cutting back, moving spending to a competitor, or facing financial strain. Spotting that shift a month early gives risk and product teams time to review credit limits or adjust outreach, before losses or attrition appear in quarterly results.''')
+  st.markdown('''The model answers one narrow question: given a card's recent history and the economic backdrop, what will it spend next month? To avoid using information from the future, the model is trained on the earliest years, tuned on a middle period, and scored on the latest months it has never seen. Mean absolute error (MAE) is the average dollar miss per card-month. An MAE of $547 means a typical forecast lands about $547 away from what the card actually spent.''')
+ with st.expander('About the dataset',expanded=True):
+  st.markdown(f'''**Source:** IBM synthetic credit-card transactions from Kaggle, aggregated into card-months. Two other sources are used: US macroeconomic indicators (as lagged predictors) and the BankChurners customer dataset (used only for the separate churn analysis).
+**Time span:** {monthly.month.min()} to {monthly.month.max()}, monthly.
+**Unit of analysis:** one credit card in one month. Each row holds that card's total purchases, its transaction count, its credit limit, and lagged spend and transaction counts from the previous one to three months.
+**Target:** purchases during the next month. Refunds are excluded, and zero-purchase months between a card's first and last activity are filled so each timeline is continuous.
+**Limits:** the IBM data are simulated, so the patterns reflect how the generator was designed, not how real consumers behave.''')
  # Two rows of KPIs keep labels readable on laptop and projector screens.
  a,b=st.columns(2)
  a.metric('Prepared card-month observations',f'{len(df):,}',help='All records in the prepared panel; not the number of records used for fitting each model.')
@@ -103,16 +114,19 @@ elif page.startswith('02'):
  with a:
   st.subheader('Historical average spending')
   st.line_chart(monthly.set_index('month')['mean_spend'])
+  st.caption('Average spending per card falls by roughly three-quarters from its early-1990s peak. Part of that drop can come from the panel itself: new cards joining with lower spending pull the average down even when existing cards do not change their habits. Read the trend as a population story, not a customer-by-customer one.')
  with b:
   fig,ax=plt.subplots(figsize=(6,3));v=df.spend.clip(upper=df.spend.quantile(.99));ax.hist(v,bins=32,color='#2563eb',alpha=.8);ax.set(xlabel='Monthly purchases (USD), capped at 99th percentile',ylabel='Observations');st.pyplot(fig);plt.close(fig)
- st.subheader('Monthly seasonality')
+  st.caption('Most card-months are small: the bulk falls under about $2,000, with a long tail of large months. Spending is right-skewed, so a few big months pull averages up, which is one reason to judge forecasts by MAE and not by average spend alone. The tall bar at the right edge holds every value above the 99th percentile, so it reflects capping, not a spending spike.')
+ st.subheader('Monthly seasonality: February dips, December does not spike')
  season=df.groupby('month_num')['spend'].mean().reindex(range(1,13));st.bar_chart(season)
+ st.caption('February runs roughly 7% below a typical month, and the other months sit within a few percent of each other. Real card spending usually climbs in November and December with holiday purchases. This synthetic series shows almost none of that lift, so do not use it to estimate holiday effects.')
  a= audit()
  if a:
   with st.expander('Provenance, missingness and preprocessing audit',expanded=False):
    st.json(a)
    st.dataframe(pd.DataFrame({'feature':df.columns,'missing_rate':df.isna().mean().values}).sort_values('missing_rate',ascending=False),hide_index=True)
- st.subheader('Real processed records');st.dataframe(df.head(35),use_container_width=True,hide_index=True)
+ st.subheader('Processed records (synthetic IBM transactions)');st.dataframe(df.head(35),use_container_width=True,hide_index=True)
  st.download_button('Download IBM forecasting CSV (pre-processed)',data=DATA.read_bytes(),file_name='cardiq_training.csv.gz',mime='application/gzip')
 elif page.startswith('03'):
  st.header('Interactive model-driven spending forecast')
@@ -135,6 +149,8 @@ elif page.startswith('03'):
   st.warning('Scenario changes show learned correlations, not causal estimates. Forecasts are not personalized credit or eligibility decisions.')
 elif page.startswith('04'):
  st.header('Five-model regression benchmark')
+ with st.expander('How to read these metrics'):
+  st.markdown('''**MAE** (mean absolute error) is the average dollar miss per card-month; lower is better. **RMSE** penalizes large misses more heavily, so an RMSE well above the MAE means a few big errors dominate. **R²** is the share of the variation in next-month spending that the model explains: an R² of 0.83 means about 83% of the spread is captured, and 0 means no better than predicting the average. The test months come after the validation months, so the holdout result shows how the model handles months it never trained on.''')
  if evaluated.empty:st.error('No real test results found.');st.stop()
  cols=st.columns(3)
  best=evaluated.sort_values('val_mae').iloc[0]
@@ -161,6 +177,8 @@ elif page.startswith('04'):
 elif page.startswith('05'):
  st.header('Explainable AI: what drives predictions?')
  st.markdown('**SHAP** attributes the model prediction among input features. **Permutation importance** measures how much held-out MAE rises when each feature is shuffled. Neither establishes a causal effect.')
+ st.markdown('''**Background:** SHAP borrows an idea from cooperative game theory. Think of a card's prediction as a payout shared among a team of inputs. SHAP estimates each input's share by averaging its contribution over every order in which the inputs could be added. The bars show the average size of each feature's contribution across 150 sampled cards, ignoring direction. Permutation importance is simpler: shuffle one column and see how much the error rises.''')
+ st.markdown('''**What it suggests:** the three-month average of spending dominates, far ahead of the single-month figure. In plain terms, the model mostly predicts that a card keeps its recent habit. That is useful, but it means the model adds the most value when behavior is steady. Spend, its three-month average and its lags carry overlapping information, so credit gets split among them, and a feature that duplicates another can look unimportant when shuffled. Read the ranking as "what the model leans on," not "what causes spending." Macro indicators contribute little on their own. The test period ends in January 2020, just before the pandemic, so these results say little about how the model would handle a sudden shock.''')
  path=ROOT/'results/shap_importance.csv'
  if path.exists():
   imp=csv(str(path)).head(13)
@@ -176,6 +194,7 @@ elif page.startswith('06'):
  tp=ROOT/'results/tuning_experiments.csv'
  if tp.exists():
   runs=csv(str(tp));st.metric('Actual tuning configurations evaluated',len(runs));st.dataframe(runs,hide_index=True,use_container_width=True)
+  st.caption('The learning rate sets how strongly each new tree corrects the ones before it, and max leaf nodes sets how detailed each tree can be. The best and worst runs differ by only about $5 of validation MAE, which may well be noise on this sample, so tuning changed little here. Every run uses 130 trees.')
   st.subheader('Validation MAE across feature sets');st.bar_chart(runs.groupby('feature_set').validation_mae.min())
   if len(runs.feature_set.unique())>1:
    delta=runs.groupby('feature_set').validation_mae.min()
@@ -197,6 +216,7 @@ elif page.startswith('07'):
  if cp.exists():
   st.dataframe(csv(str(cp)),hide_index=True)
   st.caption('Separate BankChurners population and random stratified classification holdout. This metric is NOT a spending forecast, nor a prospective churn intervention result.')
+  st.caption('Background: attrition means a customer closes the account or stops using the card. Churners are the minority in this dataset, so accuracy can look high even for a weak model. Always predicting "stays" already scores roughly 84%. ROC AUC, which measures how well the model ranks likely churners above everyone else, is the more informative number here.')
   churn_path=ROOT/'models/churn.joblib'
   if churn_path.exists():
    ch=joblib.load(churn_path);bc=csv(str(ROOT/'data/processed/bankchurners_clean.csv'))
@@ -212,6 +232,7 @@ elif page.startswith('07'):
  if macro:
   field=st.selectbox('Economic indicator (two-month lag)',macro)
   tmp=df.groupby('month')[field].mean().dropna();st.line_chart(tmp)
+  st.caption('Economic indicators usually move slowly and with a lag. If you select the unemployment rate, look at the peak near 10% around 2009 and 2010, which matches the recession after the 2008 financial crisis. Two series moving together shows correlation only. A lagged indicator does not prove that the economy caused a spending change.')
  st.info('Economic features are lagged two months as a conservative data-availability heuristic. This does not substitute for checking each indicator’s historical publication date.')
 elif page.startswith('08'):
  st.header('Consultant-style executive recommendations')
@@ -219,3 +240,7 @@ elif page.startswith('08'):
  if summary:st.success(f'Empirical result: {summary["selected_by_validation_mae"]} was selected on validation MAE; its future-month test MAE is ${summary["selected_test_mae"]:,.2f}.')
  st.warning('Open rubric gap: TabPFN foundation-model evaluation and authenticated W&B project history require package download / account access. Do not claim those are complete.')
  st.markdown('**Interview talking point:** "I built a credit-card portfolio forecasting system from transaction-level synthetic data, engineered time-aware card-month features, benchmarked five regression models, explained the best model with SHAP, and added independently evaluated churn and macroeconomic analyses."')
+ st.subheader('Conclusion')
+ st.markdown('''**Answer to the business question.** A card-level forecast built from recent spending and lagged economic indicators predicts next-month spending better than repeating last month's figure. On the common test sample, its average error is about $546, against about $676 for the naive baseline.
+**What it cannot tell us.** The data are synthetic, so the results describe the generator, not real customers. The test period ends in January 2020, before any shock like the pandemic. The model has not been run on live accounts, and its results show association, not cause.
+**Next steps.** Add a three-month-average baseline, rolling backtests, and calibrated forecast intervals. Add drift monitoring, then validate on a real bank's data before any operational use.''')
